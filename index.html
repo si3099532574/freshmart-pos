@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>FreshMart — POS &amp; Billing System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+ --ink:#12211a;--muted:#5d6f65;--bg:#eef3ee;--card:#ffffff;--line:#dde7dd;
+ --deep:#0b3d2e;--deep2:#0e513c;--green:#12805c;--lime:#b8e356;--lime2:#e7f6c8;
+ --amber:#b45309;--amberbg:#fef3c7;--red:#b91c1c;--redbg:#fee2e2;--blue:#1d4ed8;--bluebg:#dbeafe;
+ --radius:18px;--shadow:0 10px 30px rgba(11,61,46,.08);
+}
+html{scroll-behavior:smooth}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;min-height:38px}
+input,select{min-height:42px}
+:focus-visible{outline:3px solid #7cc7a8;outline-offset:2px}
+
+.frame{container-type:inline-size;margin:0 auto;transition:max-width .35s ease;width:100%}
+.frame.laptop{max-width:1440px}
+.frame.mobile{max-width:400px;padding:18px 10px 30px}
+.frame.mobile .app{border-radius:34px;overflow:hidden;box-shadow:0 24px 60px rgba(8,31,23,.28);border:6px solid #12211a}
+
+/* ---------- app shell ---------- */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh;background:var(--bg)}
+.sidebar{background:linear-gradient(180deg,var(--deep) 0%,#082a20 100%);color:#eafff2;padding:26px 18px;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 6px 20px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:18px}
+.brand-mark{width:46px;height:46px;border-radius:14px;background:var(--lime);display:grid;place-items:center;flex:none}
+.brand h1{font-size:23px;font-weight:800;letter-spacing:-.01em;line-height:1.05}
+.brand p{font-size:12.5px;color:#9fd8bb;font-weight:600;margin-top:3px}
+.nav-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;color:#cdeeda;
+ font-weight:700;font-size:15.5px;padding:12px 14px;border-radius:13px;min-height:46px}
+.nav-btn svg{flex:none}
+.nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-btn.active{background:var(--lime);color:#14301f}
+.nav-badge{margin-left:auto;background:rgba(255,255,255,.16);color:#fff;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px}
+.nav-btn.active .nav-badge{background:rgba(20,48,31,.16);color:#14301f}
+.side-foot{margin-top:auto;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px}
+.side-foot b{font-size:14.5px;display:block}
+.side-foot p{font-size:13px;color:#9fd8bb;line-height:1.5;margin-top:4px}
+.side-foot button{margin-top:12px;width:100%;border:0;border-radius:11px;background:#fff;color:var(--deep);font-weight:800;padding:10px}
+.main{padding:28px 32px 40px;min-width:0}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.topbar h2{font-size:32px;font-weight:800;letter-spacing:-.02em}
+.topbar .sub{color:var(--muted);font-size:15px;margin-top:5px;font-weight:500}
+.top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.demo-tag{background:var(--amberbg);color:var(--amber);font-weight:800;font-size:12.5px;padding:8px 13px;border-radius:999px}
+.btn{border:0;border-radius:13px;padding:11px 20px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn-primary{background:var(--deep);color:#fff}
+.btn-primary:hover{background:var(--deep2)}
+.btn-lime{background:var(--lime);color:#14301f}
+.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:#b9cfbc}
+.btn-danger{background:var(--redbg);color:var(--red)}
+.btn-sm{padding:8px 14px;font-size:13.5px;border-radius:11px;min-height:38px}
+.view{display:none}
+.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view.active{animation:none}.frame{transition:none}}
+
+/* ---------- cards & stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.stat .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin-bottom:14px}
+.stat .label{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat .value{font-size:29px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+.stat .note{font-size:13.5px;margin-top:5px;font-weight:600}
+.up{color:var(--green)} .down{color:var(--red)}
+.grid-2{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.card-head h3{font-size:18px;font-weight:800}
+.card-head p{font-size:13.5px;color:var(--muted);margin-top:2px;font-weight:500}
+.link-btn{border:0;background:none;color:var(--green);font-weight:800;font-size:14px;padding:8px 6px}
+
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:12px;height:190px;padding-top:14px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end;min-width:0}
+.bar-val{font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.bar{width:100%;max-width:52px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#1a9e72,var(--deep));min-height:6px;transition:height .5s ease}
+.bar.today{background:linear-gradient(180deg,var(--lime),#7fb92e)}
+.bar-day{font-size:12.5px;font-weight:700;color:var(--muted)}
+
+/* rows / lists */
+.row{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid #eef3ee;flex-wrap:wrap}
+.card,.stat,.person-card,.product{min-width:0}
+.grid-2>*,.stats>*,.pos-layout>*,.cards-grid>*{min-width:0}
+.row:last-child{border-bottom:0}
+.avatar{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none;color:#fff}
+.row .grow{flex:1 1 170px;min-width:0}
+.row .t{font-weight:800;font-size:15.5px;line-height:1.35}
+.row .s{font-size:13.5px;color:var(--muted);margin-top:2px;font-weight:500}
+.row .amt{font-weight:800;font-size:15.5px;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;white-space:nowrap}
+.pill-green{background:var(--lime2);color:#3f6212}
+.pill-amber{background:var(--amberbg);color:var(--amber)}
+.pill-red{background:var(--redbg);color:var(--red)}
+.pill-blue{background:var(--bluebg);color:var(--blue)}
+.pill-grey{background:#eef2ee;color:var(--muted)}
+.empty{text-align:center;padding:38px 16px;color:var(--muted);font-weight:600;font-size:15px;line-height:1.6}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;border:1.5px solid var(--line);border-radius:13px;padding:11px 16px 11px 44px;font-size:15px;background:#fff}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;min-height:38px}
+.chip.active{background:var(--deep);color:#fff;border-color:var(--deep)}
+select.select{border:1.5px solid var(--line);border-radius:13px;padding:10px 14px;background:#fff;font-weight:700;font-size:14.5px}
+
+/* ---------- POS ---------- */
+.pos-layout{display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start}
+.product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.product{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:158px}
+.product:hover{border-color:#8fc7a8;box-shadow:var(--shadow)}
+.product .tile{height:52px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#fff;font-weight:800;font-size:19px}
+.product .tile small{font-size:11.5px;font-weight:800;background:rgba(255,255,255,.25);padding:3px 9px;border-radius:999px}
+.product .name{font-weight:800;font-size:15.5px;line-height:1.3}
+.product .meta{font-size:13px;color:var(--muted);font-weight:600}
+.product .price-row{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.product .price{font-weight:800;font-size:17px;color:var(--deep)}
+.product .add{background:var(--lime);color:#14301f;font-weight:800;font-size:13px;padding:6px 13px;border-radius:999px}
+.product.out{opacity:.55}
+.cart{position:sticky;top:76px}
+.cart-items{max-height:340px;overflow:auto}
+.qty-ctrl{display:flex;align-items:center;gap:4px}
+.qty-ctrl button{width:34px;height:34px;min-height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:16px;display:grid;place-items:center}
+.qty-ctrl b{min-width:26px;text-align:center}
+.icon-btn{width:36px;height:36px;min-height:36px;border-radius:10px;border:0;background:var(--redbg);color:var(--red);display:grid;place-items:center;flex:none}
+.totals{border-top:1.5px dashed var(--line);margin-top:14px;padding-top:14px;display:grid;gap:9px;font-size:15px;font-weight:600}
+.totals .line{display:flex;justify-content:space-between}
+.totals .grand{font-size:20px;font-weight:800;border-top:1px solid var(--line);padding-top:11px}
+.field label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px;background:#fff}
+.pay-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pay-seg button{border:1.5px solid var(--line);background:#fff;border-radius:12px;font-weight:800;padding:12px;font-size:15px}
+.pay-seg button.active{background:var(--deep);color:#fff;border-color:var(--deep)}
+.cart-actions{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:16px}
+
+/* people / supplier cards */
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.person-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.person-card .head{display:flex;gap:13px;align-items:center;margin-bottom:14px}
+.person-card h4{font-size:16.5px;font-weight:800}
+.person-card .sub{font-size:13.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-top:1px solid #eef3ee;font-weight:600}
+.kv span{color:var(--muted)}
+.footer-credit{text-align:center;color:var(--muted);font-size:13px;font-weight:600;padding:26px 0 4px}
+
+/* modal + toast */
+.overlay{position:fixed;inset:0;background:rgba(8,31,23,.55);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:22px;width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:26px;animation:fade .2s ease}
+.modal.wide{max-width:560px}
+.modal h3{font-size:21px;font-weight:800;margin-bottom:4px}
+.modal .m-sub{color:var(--muted);font-size:14px;font-weight:500;margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.modal-actions{display:flex;gap:10px;margin-top:22px}
+.modal-actions .btn{flex:1}
+.receipt{font-family:"JetBrains Mono",monospace;font-size:13.5px;background:#fbfdfb;border:1.5px dashed #c4d8c6;border-radius:14px;padding:20px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+#toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);
+ background:var(--deep);color:#fff;font-weight:700;font-size:15px;padding:14px 24px;border-radius:999px;z-index:120;transition:transform .3s ease;
+ box-shadow:0 16px 40px rgba(8,31,23,.35);max-width:92vw;text-align:center;opacity:0;visibility:hidden;pointer-events:none}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+
+/* ---------- narrow / mobile preview ---------- */
+@container (max-width:1020px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .product-grid{grid-template-columns:repeat(2,1fr)}
+ .cards-grid{grid-template-columns:repeat(2,1fr)}
+ .pos-layout{grid-template-columns:1fr 340px}
+}
+@container (max-width:820px){
+ .app{grid-template-columns:1fr;min-height:0}
+ .sidebar{padding:18px 16px 14px}
+ .brand{padding-bottom:14px;margin-bottom:12px}
+ .nav{display:flex;flex-wrap:wrap;gap:7px}
+ .nav-btn{width:auto;padding:9px 14px;font-size:14px;min-height:40px;border:1px solid rgba(255,255,255,.18)}
+ .nav-btn svg{display:none}
+ .nav-badge{margin-left:2px}
+ .side-foot{display:none}
+ .main{padding:20px 16px 34px}
+ .topbar h2{font-size:26px}
+ .grid-2{grid-template-columns:1fr}
+ .pos-layout{grid-template-columns:1fr}
+ .cart{position:static}
+ .cards-grid{grid-template-columns:1fr}
+ .row{gap:9px}
+ .row .amt{margin-left:auto}
+ .chart{height:150px;gap:7px}
+ .bar-val{display:none}
+}
+@container (max-width:480px){
+ .stats{grid-template-columns:1fr 1fr;gap:11px}
+ .stat{padding:15px}.stat .value{font-size:21px}
+ .product-grid{grid-template-columns:1fr 1fr;gap:10px}
+ .product{min-height:146px;padding:13px}
+ .form-grid{grid-template-columns:1fr}
+ .top-actions{width:100%}
+}
+</style>
+</head>
+<body>
+
+
+<div class="frame laptop" id="frame">
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#14301f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9"/><path d="M3 6.5 4.6 3h14.8L21 6.5a3.2 3.2 0 0 1-6 1.6 3.4 3.4 0 0 1-6 0 3.2 3.2 0 0 1-6-1.6Z"/></svg>
+      </div>
+      <div><h1>FreshMart</h1><p>POS &amp; Billing System</p></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <div class="side-foot">
+      <b>Store open</b>
+      <p>Main Branch · Counter 1<br>Cashier: Ayesha Khan</p>
+      <button data-action="goto" data-view="pos">Start New Sale</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 id="page-title">Dashboard</h2>
+        <p class="sub" id="page-sub">Today at FreshMart Main Branch</p>
+      </div>
+      <div class="top-actions">
+        <span class="demo-tag">Demo data — sample store</span>
+        <button class="btn btn-ghost" data-action="goto" data-view="reports">Reports</button>
+        <button class="btn btn-lime" data-action="goto" data-view="pos">+ New Sale</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section class="view" id="view-dashboard">
+      <div class="stats" id="dash-stats"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Sales — last 7 days</h3><p>Completed invoices · today is sales so far</p></div>
+            <button class="link-btn" data-action="goto" data-view="reports">Full report →</button>
+          </div>
+          <div class="chart" id="dash-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Low stock alert</h3><p>Reorder before you run out</p></div>
+            <button class="link-btn" data-action="goto" data-view="products">Inventory →</button>
+          </div>
+          <div id="dash-lowstock"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Recent sales</h3><p>Latest invoices from the counter</p></div>
+          <button class="link-btn" data-action="goto" data-view="sales">All sales →</button>
+        </div>
+        <div id="dash-recent"></div>
+      </div>
+    </section>
+
+    <!-- POS -->
+    <section class="view" id="view-pos">
+      <div class="pos-layout">
+        <div>
+          <div class="toolbar">
+            <div class="search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5d6f65" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="pos-search" type="search" placeholder="Search product or barcode…" aria-label="Search products">
+            </div>
+          </div>
+          <div class="chips" id="pos-chips" style="margin-bottom:16px"></div>
+          <div class="product-grid" id="pos-grid"></div>
+        </div>
+
+        <div class="card cart" aria-label="Current bill">
+          <div class="card-head">
+            <div><h3>Current bill</h3><p id="cart-count">No items yet</p></div>
+            <button class="btn btn-ghost btn-sm" data-action="clear-cart">Clear</button>
+          </div>
+          <div class="field" style="margin-bottom:14px">
+            <label for="cart-customer">Customer</label>
+            <select id="cart-customer"></select>
+          </div>
+          <div class="cart-items" id="cart-items"></div>
+          <div class="totals">
+            <div class="line"><span>Subtotal</span><span id="t-sub">Rs 0</span></div>
+            <div class="line" style="align-items:center">
+              <span>Discount %</span>
+              <input id="t-discount" type="number" min="0" max="90" value="0" aria-label="Discount percent"
+                style="width:84px;border:1.5px solid var(--line);border-radius:10px;padding:7px 11px;text-align:right;font-weight:700">
+            </div>
+            <div class="line"><span>Discount amount</span><span id="t-disc-amt">− Rs 0</span></div>
+            <div class="line grand"><span>Total</span><span id="t-total">Rs 0</span></div>
+          </div>
+          <div class="field" style="margin-top:16px">
+            <label>Payment method</label>
+            <div class="pay-seg">
+              <button id="pay-cash" class="active" data-action="pay" data-method="Cash">Cash</button>
+              <button id="pay-card" data-action="pay" data-method="Card">Card</button>
+            </div>
+          </div>
+          <div class="field" id="cash-field" style="margin-top:14px">
+            <label for="cash-received">Cash received (Rs)</label>
+            <input id="cash-received" type="number" min="0" placeholder="0">
+            <p id="change-line" style="font-weight:800;color:var(--green);margin-top:8px;font-size:15px"></p>
+          </div>
+          <div class="cart-actions">
+            <button class="btn btn-ghost" data-action="hold">Hold bill</button>
+            <button class="btn btn-lime" data-action="checkout">Charge &amp; Get Receipt</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="view" id="view-products">
+      <div class="stats" id="inv-stats"></div>
+      <div class="toolbar">
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5d6f65" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="inv-search" type="search" placeholder="Search inventory…" aria-label="Search inventory">
+        </div>
+        <select class="select" id="inv-filter" aria-label="Stock filter">
+          <option value="all">All stock levels</option>
+          <option value="low">Low stock only</option>
+          <option value="out">Out of stock</option>
+        </select>
+        <button class="btn btn-primary" data-action="open-product">+ Add Product</button>
+      </div>
+      <div class="card"><div id="inv-list"></div></div>
+    </section>
+
+    <!-- SALES -->
+    <section class="view" id="view-sales">
+      <div class="stats" id="sales-stats"></div>
+      <div class="toolbar">
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5d6f65" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="sales-search" type="search" placeholder="Search invoice no. or customer…" aria-label="Search sales">
+        </div>
+        <select class="select" id="sales-filter" aria-label="Status filter">
+          <option value="all">All statuses</option>
+          <option value="Completed">Completed</option>
+          <option value="Refunded">Refunded</option>
+        </select>
+        <button class="btn btn-ghost" data-action="export-sales">Export CSV</button>
+      </div>
+      <div class="card"><div id="sales-list"></div></div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section class="view" id="view-customers">
+      <div class="toolbar">
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5d6f65" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="cust-search" type="search" placeholder="Search customers…" aria-label="Search customers">
+        </div>
+        <button class="btn btn-primary" data-action="open-customer">+ Add Customer</button>
+      </div>
+      <div class="cards-grid" id="cust-grid"></div>
+    </section>
+
+    <!-- SUPPLIERS -->
+    <section class="view" id="view-suppliers">
+      <div class="toolbar">
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5d6f65" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="sup-search" type="search" placeholder="Search suppliers…" aria-label="Search suppliers">
+        </div>
+        <button class="btn btn-ghost" data-action="open-supplier">+ Add Supplier</button>
+        <button class="btn btn-primary" data-action="open-purchase">+ New Purchase</button>
+      </div>
+      <div class="cards-grid" id="sup-grid" style="margin-bottom:18px"></div>
+      <div class="card">
+        <div class="card-head"><div><h3>Purchase orders</h3><p>Stock received from suppliers</p></div></div>
+        <div id="po-list"></div>
+      </div>
+    </section>
+
+    <!-- EXPENSES -->
+    <section class="view" id="view-expenses">
+      <div class="stats" id="exp-stats"></div>
+      <div class="toolbar">
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5d6f65" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="exp-search" type="search" placeholder="Search expenses…" aria-label="Search expenses">
+        </div>
+        <button class="btn btn-primary" data-action="open-expense">+ Add Expense</button>
+      </div>
+      <div class="card"><div id="exp-list"></div></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="view" id="view-reports">
+      <div class="toolbar">
+        <div class="chips">
+          <button class="chip active" id="rep-daily" data-action="report-mode" data-mode="daily">Daily — last 7 days</button>
+          <button class="chip" id="rep-monthly" data-action="report-mode" data-mode="monthly">Monthly — last 6 months</button>
+        </div>
+        <button class="btn btn-primary" data-action="export-report" style="margin-left:auto">Download CSV</button>
+      </div>
+      <div class="stats" id="rep-stats"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><div><h3 id="rep-chart-title">Daily sales</h3><p>Completed invoices only</p></div></div>
+          <div class="chart" id="rep-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h3>Top selling products</h3><p>By units sold in demo data</p></div></div>
+          <div id="rep-top"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>Category performance</h3><p>Share of units sold</p></div></div>
+        <div id="rep-cats"></div>
+      </div>
+    </section>
+
+    <p class="footer-credit">FreshMart — POS &amp; Billing System · System by ZR Tech</p>
+  </main>
+</div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="modal" id="modal-box">
+    <h3 id="modal-title"></h3>
+    <p class="m-sub" id="modal-sub"></p>
+    <div id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= demo data ================= */
+var COLORS=["#12805c","#b45309","#1d4ed8","#9333ea","#be123c","#0e7490","#65a30d","#c2410c"];
+var products=[
+ {id:1,name:"Basmati Rice 5 kg",cat:"Grocery",price:1850,cost:1520,stock:42,unit:"bag",sold:96},
+ {id:2,name:"Whole Wheat Flour 10 kg",cat:"Grocery",price:1420,cost:1180,stock:28,unit:"bag",sold:74},
+ {id:3,name:"Cooking Oil 5 L",cat:"Grocery",price:2690,cost:2310,stock:9,unit:"bottle",sold:88},
+ {id:4,name:"Fresh Milk 1 L",cat:"Dairy",price:290,cost:235,stock:64,unit:"pack",sold:210},
+ {id:5,name:"Farm Eggs — Dozen",cat:"Dairy",price:420,cost:340,stock:37,unit:"dozen",sold:156},
+ {id:6,name:"Cheddar Cheese 200 g",cat:"Dairy",price:650,cost:510,stock:6,unit:"pack",sold:43},
+ {id:7,name:"Chicken Breast 1 kg",cat:"Meat",price:980,cost:790,stock:18,unit:"kg",sold:67},
+ {id:8,name:"Beef Mince 1 kg",cat:"Meat",price:1650,cost:1380,stock:0,unit:"kg",sold:52},
+ {id:9,name:"Bananas 1 dozen",cat:"Fresh Produce",price:260,cost:180,stock:45,unit:"dozen",sold:132},
+ {id:10,name:"Tomatoes 1 kg",cat:"Fresh Produce",price:180,cost:120,stock:58,unit:"kg",sold:118},
+ {id:11,name:"Orange Juice 1 L",cat:"Beverages",price:380,cost:290,stock:31,unit:"bottle",sold:79},
+ {id:12,name:"Cola Drink 1.5 L",cat:"Beverages",price:210,cost:155,stock:8,unit:"bottle",sold:164},
+ {id:13,name:"Dishwashing Liquid 500 ml",cat:"Household",price:340,cost:250,stock:24,unit:"bottle",sold:38},
+ {id:14,name:"Laundry Detergent 2 kg",cat:"Household",price:1150,cost:920,stock:15,unit:"pack",sold:47},
+ {id:15,name:"White Bread Loaf",cat:"Bakery",price:160,cost:110,stock:40,unit:"loaf",sold:143},
+ {id:16,name:"Butter Croissant",cat:"Bakery",price:240,cost:160,stock:22,unit:"piece",sold:61}
+];
+var customers=[
+ {id:1,name:"Walk-in Customer",phone:"—",visits:0,spent:0,points:0},
+ {id:2,name:"Fatima Noor",phone:"0301 2345678",visits:24,spent:86400,points:864},
+ {id:3,name:"Ali Raza",phone:"0322 9876543",visits:17,spent:59250,points:592},
+ {id:4,name:"Hira Shahid",phone:"0333 4567890",visits:31,spent:112700,points:1127},
+ {id:5,name:"Usman Tariq",phone:"0345 1122334",visits:9,spent:28100,points:281},
+ {id:6,name:"Maryam Aslam",phone:"0300 5566778",visits:14,spent:47300,points:473}
+];
+var suppliers=[
+ {id:1,name:"Punjab Grain Traders",contact:"Imran Gillani",phone:"0321 4455667",cat:"Grocery",balance:48200},
+ {id:2,name:"DairyFresh Distribution",contact:"Sara Iqbal",phone:"0302 7788990",cat:"Dairy",balance:0},
+ {id:3,name:"City Meat Suppliers",contact:"Bilal Ahmed",phone:"0334 2211009",cat:"Meat",balance:26500},
+ {id:4,name:"Green Valley Farms",contact:"Nadia Pervez",phone:"0346 9900112",cat:"Fresh Produce",balance:0},
+ {id:5,name:"Beverage Hub (Pvt) Ltd",contact:"Hamza Sheikh",phone:"0307 3344556",cat:"Beverages",balance:15900},
+ {id:6,name:"HomeCare Wholesale",contact:"Zainab Malik",phone:"0315 6677889",cat:"Household",balance:0}
+];
+function sale(id,time,customer,pay,status,items,discount){
+ var sub=items.reduce(function(a,i){return a+i.qty*i.price},0);
+ return {id:id,time:time,customer:customer,pay:pay,status:status,items:items,discount:discount||0,total:Math.round(sub*(1-(discount||0)/100))};
+}
+var sales=[
+ sale("INV-1048","Today · 12:42 PM","Fatima Noor","Cash","Completed",[{name:"Fresh Milk 1 L",qty:2,price:290},{name:"White Bread Loaf",qty:1,price:160},{name:"Farm Eggs — Dozen",qty:1,price:420}],0),
+ sale("INV-1047","Today · 12:15 PM","Walk-in Customer","Card","Completed",[{name:"Basmati Rice 5 kg",qty:1,price:1850},{name:"Cooking Oil 5 L",qty:1,price:2690}],5),
+ sale("INV-1046","Today · 11:38 AM","Ali Raza","Cash","Completed",[{name:"Chicken Breast 1 kg",qty:2,price:980},{name:"Tomatoes 1 kg",qty:3,price:180}],0),
+ sale("INV-1045","Today · 10:57 AM","Hira Shahid","Card","Completed",[{name:"Laundry Detergent 2 kg",qty:1,price:1150},{name:"Dishwashing Liquid 500 ml",qty:2,price:340},{name:"Cola Drink 1.5 L",qty:4,price:210}],10),
+ sale("INV-1044","Today · 10:21 AM","Walk-in Customer","Cash","Refunded",[{name:"Cheddar Cheese 200 g",qty:1,price:650}],0),
+ sale("INV-1043","Today · 9:44 AM","Maryam Aslam","Cash","Completed",[{name:"Bananas 1 dozen",qty:2,price:260},{name:"Orange Juice 1 L",qty:2,price:380},{name:"Butter Croissant",qty:4,price:240}],0),
+ sale("INV-1042","Yesterday · 8:12 PM","Usman Tariq","Card","Completed",[{name:"Whole Wheat Flour 10 kg",qty:1,price:1420},{name:"Fresh Milk 1 L",qty:4,price:290}],0),
+ sale("INV-1041","Yesterday · 6:30 PM","Fatima Noor","Cash","Completed",[{name:"Beef Mince 1 kg",qty:1,price:1650},{name:"Farm Eggs — Dozen",qty:2,price:420}],0)
+];
+var purchases=[
+ {id:"PO-221",supplier:"DairyFresh Distribution",product:"Fresh Milk 1 L",qty:60,cost:235,date:"Today",status:"Received"},
+ {id:"PO-220",supplier:"Punjab Grain Traders",product:"Basmati Rice 5 kg",qty:40,cost:1520,date:"Yesterday",status:"Received"},
+ {id:"PO-219",supplier:"Green Valley Farms",product:"Tomatoes 1 kg",qty:80,cost:120,date:"Yesterday",status:"Received"},
+ {id:"PO-218",supplier:"City Meat Suppliers",product:"Chicken Breast 1 kg",qty:30,cost:790,date:"2 days ago",status:"Received"},
+ {id:"PO-217",supplier:"Beverage Hub (Pvt) Ltd",product:"Cola Drink 1.5 L",qty:48,cost:155,date:"2 days ago",status:"Pending"}
+];
+var expenses=[
+ {id:1,title:"Shop rent — December",cat:"Rent",amount:85000,date:"1 Dec"},
+ {id:2,title:"Electricity bill",cat:"Utilities",amount:23400,date:"5 Dec"},
+ {id:3,title:"Staff salaries (4 staff)",cat:"Salaries",amount:160000,date:"1 Dec"},
+ {id:4,title:"Delivery fuel",cat:"Transport",amount:6800,date:"9 Dec"},
+ {id:5,title:"Packaging bags & rolls",cat:"Supplies",amount:9200,date:"10 Dec"},
+ {id:6,title:"Internet & POS software",cat:"Utilities",amount:5500,date:"3 Dec"}
+];
+var weekSales=[48200,52100,44900,58700,63400,71200,0]; /* last = today, computed */
+var monthSales=[1180000,1245000,1198000,1320000,1410000,0];
+var cart={}; var payMethod="Cash"; var posCat="All"; var reportMode="daily"; var nextInv=1049, nextPO=222;
+
+/* ================= helpers ================= */
+function $(id){return document.getElementById(id)}
+function rs(n){return "Rs "+Math.round(n).toLocaleString("en-US")}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function initials(n){return n.split(/\s+/).slice(0,2).map(function(w){return w[0]}).join("").toUpperCase()}
+function todaySales(){return sales.filter(function(s){return s.time.indexOf("Today")===0&&s.status==="Completed"})}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
+function download(name,text){
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+ a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+var ICONS={
+ dashboard:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>',
+ pos:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.5a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg>',
+ products:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+ sales:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2Z"/><path d="M9 7h6M9 11h6"/></svg>',
+ customers:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16 15.2c2.8.2 4.8 1.7 5.5 4.8"/></svg>',
+ suppliers:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17V6a1 1 0 0 1 1-1h11v12"/><path d="M14 9h4l4 4v4h-2"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/><path d="M8.5 17.5h7"/></svg>',
+ expenses:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg>',
+ reports:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>'
+};
+var VIEWS=[
+ {id:"dashboard",label:"Dashboard",title:"Dashboard",sub:"Today at FreshMart Main Branch"},
+ {id:"pos",label:"POS Checkout",title:"POS Checkout",sub:"Tap products to build the bill, then charge"},
+ {id:"products",label:"Products",title:"Products & Inventory",sub:"Stock levels, prices and categories"},
+ {id:"sales",label:"Sales History",title:"Sales History",sub:"Invoices, receipts and refunds"},
+ {id:"customers",label:"Customers",title:"Customers",sub:"Loyalty members and purchase history"},
+ {id:"suppliers",label:"Suppliers",title:"Suppliers & Purchases",sub:"Vendors, purchase orders and payables"},
+ {id:"expenses",label:"Expenses",title:"Expenses",sub:"Rent, salaries, utilities and running costs"},
+ {id:"reports",label:"Reports",title:"Reports",sub:"Daily and monthly performance with CSV export"}
+];
+var currentView="dashboard";
+function renderNav(){
+ $("nav").innerHTML=VIEWS.map(function(v){
+  var badge="";
+  if(v.id==="products"){var low=products.filter(function(p){return p.stock<=10}).length;if(low)badge='<span class="nav-badge">'+low+' low</span>'}
+  if(v.id==="pos"){var n=cartCount();if(n)badge='<span class="nav-badge">'+n+'</span>'}
+  return '<button class="nav-btn'+(v.id===currentView?" active":"")+'" data-action="goto" data-view="'+v.id+'">'+ICONS[v.id]+esc(v.label)+badge+'</button>';
+ }).join("");
+}
+function goto(view){
+ currentView=view;
+ VIEWS.forEach(function(v){$("view-"+v.id).classList.toggle("active",v.id===view)});
+ var meta=VIEWS.filter(function(v){return v.id===view})[0];
+ $("page-title").textContent=meta.title;$("page-sub").textContent=meta.sub;
+ renderNav();window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= dashboard ================= */
+function statCard(iconBg,icon,label,value,note){
+ return '<div class="stat"><div class="ic" style="background:'+iconBg+'">'+icon+'</div><div class="label">'+label+'</div><div class="value">'+value+'</div><div class="note">'+note+'</div></div>';
+}
+function chartHTML(data,labels){
+ var max=Math.max.apply(null,data.concat([1]));
+ return data.map(function(v,i){
+  var h=Math.max(4,Math.round(v/max*128));
+  var short=v>=100000?"Rs "+(v/100000).toFixed(1)+"L":v>=1000?"Rs "+Math.round(v/1000)+"k":rs(v);
+  return '<div class="bar-col"><div class="bar-val">'+short+'</div><div class="bar'+(i===data.length-1?" today":"")+'" style="height:'+h+'px" title="'+labels[i]+": "+rs(v)+'"></div><div class="bar-day">'+labels[i]+'</div></div>';
+ }).join("");
+}
+function weekData(){var d=weekSales.slice();d[6]=todaySales().reduce(function(a,s){return a+s.total},0);return d}
+function weekLabels(){var days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];var out=[];var now=new Date();
+ for(var i=6;i>=0;i--){var d=new Date(now);d.setDate(now.getDate()-i);out.push(i===0?"Today":days[d.getDay()])}return out}
+function saleRow(s,actions){
+ var units=s.items.reduce(function(a,i){return a+i.qty},0);
+ return '<div class="row"><div class="avatar" style="background:'+(s.status==="Refunded"?"#b91c1c":"#12805c")+'">'+initials(s.customer)+'</div>'+
+ '<div class="grow"><div class="t">'+s.id+' · '+esc(s.customer)+'</div><div class="s">'+s.time+' · '+units+' item'+(units>1?"s":"")+' · '+s.pay+'</div></div>'+
+ '<span class="pill '+(s.status==="Refunded"?"pill-red":"pill-green")+'">'+s.status+'</span>'+
+ '<div class="amt">'+rs(s.total)+'</div>'+(actions||"")+'</div>';
+}
+function renderDashboard(){
+ var t=todaySales(),total=t.reduce(function(a,s){return a+s.total},0);
+ var low=products.filter(function(p){return p.stock<=10});
+ var stockValue=products.reduce(function(a,p){return a+p.stock*p.cost},0);
+ $("dash-stats").innerHTML=
+  statCard("#e7f6c8",ICONS.sales,"Today's sales",rs(total),'<span class="up">▲ 12% vs same time yesterday</span>')+
+  statCard("#dbeafe",ICONS.pos,"Orders today",t.length,'<span class="up">Average bill '+rs(t.length?total/t.length:0)+'</span>')+
+  statCard("#fef3c7",ICONS.products,"Low stock items",low.length,'<span class="down">'+products.filter(function(p){return p.stock===0}).length+' out of stock</span>')+
+  statCard("#ede9fe",ICONS.reports,"Stock value",rs(stockValue),'<span class="up">'+products.length+' products in store</span>');
+ $("dash-chart").innerHTML=chartHTML(weekData(),weekLabels());
+ $("dash-lowstock").innerHTML=low.length?low.map(function(p){
+   return '<div class="row"><div class="avatar" style="background:'+COLORS[p.id%COLORS.length]+'">'+initials(p.name)+'</div>'+
+   '<div class="grow"><div class="t">'+esc(p.name)+'</div><div class="s">'+esc(p.cat)+' · '+rs(p.price)+'</div></div>'+
+   '<span class="pill '+(p.stock===0?"pill-red":"pill-amber")+'">'+(p.stock===0?"Out of stock":p.stock+" left")+'</span>'+
+   '<button class="btn btn-ghost btn-sm" data-action="restock" data-id="'+p.id+'">Restock +20</button></div>';
+ }).join(""):'<div class="empty">All products are well stocked.</div>';
+ $("dash-recent").innerHTML=sales.slice(0,6).map(function(s){
+   return saleRow(s,'<button class="btn btn-ghost btn-sm" data-action="view-invoice" data-id="'+s.id+'">View</button>');
+ }).join("");
+}
+
+/* ================= POS ================= */
+function cartCount(){return Object.keys(cart).reduce(function(a,k){return a+cart[k]},0)}
+function cartSubtotal(){return Object.keys(cart).reduce(function(a,k){var p=byId(+k);return a+(p?p.price*cart[k]:0)},0)}
+function byId(id){return products.filter(function(p){return p.id===id})[0]}
+function categories(){var c=["All"];products.forEach(function(p){if(c.indexOf(p.cat)<0)c.push(p.cat)});return c}
+function renderPosChips(){
+ $("pos-chips").innerHTML=categories().map(function(c){
+  return '<button class="chip'+(c===posCat?" active":"")+'" data-action="pos-cat" data-cat="'+esc(c)+'">'+esc(c)+'</button>';
+ }).join("");
+}
+function renderPosGrid(){
+ var q=$("pos-search").value.trim().toLowerCase();
+ var list=products.filter(function(p){
+  return (posCat==="All"||p.cat===posCat)&&(!q||p.name.toLowerCase().indexOf(q)>=0||p.cat.toLowerCase().indexOf(q)>=0);
+ });
+ $("pos-grid").innerHTML=list.length?list.map(function(p){
+  var out=p.stock===0;
+  return '<button class="product'+(out?" out":"")+'" data-action="add-cart" data-id="'+p.id+'" '+(out?"disabled":"")+' aria-label="Add '+esc(p.name)+' to bill">'+
+   '<span class="tile" style="background:'+COLORS[p.id%COLORS.length]+'">'+initials(p.name)+'<small>'+(out?"Out of stock":p.stock+" in stock")+'</small></span>'+
+   '<span class="name">'+esc(p.name)+'</span><span class="meta">'+esc(p.cat)+' · per '+esc(p.unit)+'</span>'+
+   '<span class="price-row"><span class="price">'+rs(p.price)+'</span><span class="add">'+(out?"Unavailable":"+ Add")+'</span></span></button>';
+ }).join(""):'<div class="empty" style="grid-column:1/-1">No products match your search.</div>';
+}
+function renderCart(){
+ var ids=Object.keys(cart);
+ $("cart-count").textContent=ids.length?cartCount()+" item(s) in this bill":"No items yet — tap a product to add it";
+ $("cart-items").innerHTML=ids.length?ids.map(function(k){
+  var p=byId(+k),q=cart[k];
+  return '<div class="row"><div class="grow"><div class="t">'+esc(p.name)+'</div><div class="s">'+rs(p.price)+' × '+q+'</div></div>'+
+   '<div class="qty-ctrl"><button data-action="qty" data-id="'+p.id+'" data-d="-1" aria-label="Decrease quantity">−</button><b>'+q+'</b>'+
+   '<button data-action="qty" data-id="'+p.id+'" data-d="1" aria-label="Increase quantity">+</button></div>'+
+   '<div class="amt" style="min-width:74px;text-align:right">'+rs(p.price*q)+'</div>'+
+   '<button class="icon-btn" data-action="remove-cart" data-id="'+p.id+'" aria-label="Remove '+esc(p.name)+'">✕</button></div>';
+ }).join(""):'<div class="empty">Your bill is empty.<br>Products you tap will appear here.</div>';
+ var sub=cartSubtotal(),disc=Math.min(90,Math.max(0,+$("t-discount").value||0));
+ var discAmt=Math.round(sub*disc/100),total=sub-discAmt;
+ $("t-sub").textContent=rs(sub);$("t-disc-amt").textContent="− "+rs(discAmt);$("t-total").textContent=rs(total);
+ var cash=+$("cash-received").value||0;
+ $("change-line").textContent=(payMethod==="Cash"&&cash>0)?(cash>=total?"Change to return: "+rs(cash-total):"Still to pay: "+rs(total-cash)):"";
+ $("change-line").style.color=cash>=total?"var(--green)":"var(--red)";
+ renderNav();
+}
+function renderCustomerSelect(){
+ var cur=$("cart-customer").value;
+ $("cart-customer").innerHTML=customers.map(function(c){return '<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>'}).join("");
+ if(cur)$("cart-customer").value=cur;
+}
+function checkout(){
+ var ids=Object.keys(cart);
+ if(!ids.length){toast("Add at least one product to the bill first.");return}
+ var sub=cartSubtotal(),disc=Math.min(90,Math.max(0,+$("t-discount").value||0));
+ var total=sub-Math.round(sub*disc/100);
+ if(payMethod==="Cash"){
+  var cash=+$("cash-received").value||0;
+  if(cash>0&&cash<total){toast("Cash received is less than the total.");return}
+ }
+ var items=ids.map(function(k){var p=byId(+k);p.stock-=cart[k];p.sold+=cart[k];return{name:p.name,qty:cart[k],price:p.price}});
+ var now=new Date();
+ var time="Today · "+now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+ var s=sale("INV-"+(nextInv++),time,$("cart-customer").value||"Walk-in Customer",payMethod,"Completed",items,disc);
+ sales.unshift(s);
+ var cust=customers.filter(function(c){return c.name===s.customer})[0];
+ if(cust&&cust.id!==1){cust.visits++;cust.spent+=total;cust.points+=Math.floor(total/100)}
+ cart={};$("t-discount").value=0;$("cash-received").value="";
+ renderAll();
+ showReceipt(s,true);
+}
+function receiptText(s){
+ var lines=["        FreshMart","   POS & Billing System","   Main Branch · Counter 1","------------------------------",
+  "Invoice : "+s.id,"Date    : "+s.time.replace(" · "," "),"Customer: "+s.customer,"Payment : "+s.pay,"------------------------------"];
+ s.items.forEach(function(i){lines.push(i.name);lines.push("  "+i.qty+" x "+rs(i.price)+" = "+rs(i.qty*i.price))});
+ var sub=s.items.reduce(function(a,i){return a+i.qty*i.price},0);
+ lines.push("------------------------------","Subtotal: "+rs(sub));
+ if(s.discount)lines.push("Discount: "+s.discount+"%  (- "+rs(sub-s.total)+")");
+ lines.push("TOTAL   : "+rs(s.total),"------------------------------","Thank you for shopping at","FreshMart. Please come again!","","System by ZR Tech");
+ return lines.join("\n");
+}
+function showReceipt(s,justPaid){
+ openModal(justPaid?"Payment complete ✓":"Invoice "+s.id,
+  justPaid?rs(s.total)+" received by "+s.pay+" · "+s.id:s.time+" · "+s.customer+" · "+s.status,
+  '<div class="receipt">'+esc(receiptText(s))+'</div>',
+  [{label:"Download Receipt",cls:"btn-ghost",fn:function(){download(s.id+"-receipt.txt",receiptText(s));toast("Receipt downloaded.")}},
+   {label:justPaid?"Start Next Sale":"Close",cls:"btn-lime",fn:function(){closeModal();if(justPaid)goto("pos")}}]);
+}
+
+/* ================= inventory ================= */
+function renderInventory(){
+ var q=$("inv-search").value.trim().toLowerCase(),f=$("inv-filter").value;
+ var low=products.filter(function(p){return p.stock<=10&&p.stock>0}).length;
+ var out=products.filter(function(p){return p.stock===0}).length;
+ $("inv-stats").innerHTML=
+  statCard("#e7f6c8",ICONS.products,"Total products",products.length,'<span class="up">'+categories().length-1+' categories</span>')+
+  statCard("#dbeafe",ICONS.reports,"Stock value (cost)",rs(products.reduce(function(a,p){return a+p.stock*p.cost},0)),'<span class="up">Retail value '+rs(products.reduce(function(a,p){return a+p.stock*p.price},0))+'</span>')+
+  statCard("#fef3c7",ICONS.pos,"Low stock",low,'<span class="down">10 units or fewer</span>')+
+  statCard("#fee2e2",ICONS.sales,"Out of stock",out,'<span class="down">Restock to resume sales</span>');
+ var list=products.filter(function(p){
+  return(!q||p.name.toLowerCase().indexOf(q)>=0||p.cat.toLowerCase().indexOf(q)>=0)&&
+   (f==="all"||(f==="low"&&p.stock<=10&&p.stock>0)||(f==="out"&&p.stock===0));
+ });
+ $("inv-list").innerHTML=list.length?list.map(function(p){
+  var pill=p.stock===0?'<span class="pill pill-red">Out of stock</span>':p.stock<=10?'<span class="pill pill-amber">Low · '+p.stock+' left</span>':'<span class="pill pill-green">'+p.stock+' in stock</span>';
+  return '<div class="row"><div class="avatar" style="background:'+COLORS[p.id%COLORS.length]+'">'+initials(p.name)+'</div>'+
+   '<div class="grow"><div class="t">'+esc(p.name)+'</div><div class="s">'+esc(p.cat)+' · Cost '+rs(p.cost)+' · Sold '+p.sold+' '+esc(p.unit)+'s</div></div>'+
+   pill+'<div class="amt" style="min-width:82px;text-align:right">'+rs(p.price)+'</div>'+
+   '<div class="qty-ctrl"><button data-action="stock" data-id="'+p.id+'" data-d="-1" aria-label="Reduce stock">−</button>'+
+   '<button data-action="stock" data-id="'+p.id+'" data-d="1" aria-label="Increase stock">+</button></div>'+
+   '<button class="btn btn-ghost btn-sm" data-action="edit-product" data-id="'+p.id+'">Edit</button>'+
+   '<button class="icon-btn" data-action="delete-product" data-id="'+p.id+'" aria-label="Delete '+esc(p.name)+'">✕</button></div>';
+ }).join(""):'<div class="empty">No products match this filter.</div>';
+}
+
+/* ================= sales ================= */
+function renderSales(){
+ var t=todaySales(),total=t.reduce(function(a,s){return a+s.total},0);
+ var refunds=sales.filter(function(s){return s.status==="Refunded"});
+ $("sales-stats").innerHTML=
+  statCard("#e7f6c8",ICONS.sales,"Sales today",rs(total),'<span class="up">'+t.length+' completed invoices</span>')+
+  statCard("#dbeafe",ICONS.pos,"Cash sales",rs(t.filter(function(s){return s.pay==="Cash"}).reduce(function(a,s){return a+s.total},0)),'<span class="up">In the drawer</span>')+
+  statCard("#ede9fe",ICONS.reports,"Card sales",rs(t.filter(function(s){return s.pay==="Card"}).reduce(function(a,s){return a+s.total},0)),'<span class="up">Settles next day</span>')+
+  statCard("#fee2e2",ICONS.expenses,"Refunds",refunds.length,'<span class="down">'+rs(refunds.reduce(function(a,s){return a+s.total},0))+' returned</span>');
+ var q=$("sales-search").value.trim().toLowerCase(),f=$("sales-filter").value;
+ var list=sales.filter(function(s){
+  return(f==="all"||s.status===f)&&(!q||s.id.toLowerCase().indexOf(q)>=0||s.customer.toLowerCase().indexOf(q)>=0);
+ });
+ $("sales-list").innerHTML=list.length?list.map(function(s){
+  var acts='<button class="btn btn-ghost btn-sm" data-action="view-invoice" data-id="'+s.id+'">View / Receipt</button>';
+  if(s.status==="Completed")acts+='<button class="btn btn-danger btn-sm" data-action="refund" data-id="'+s.id+'">Refund</button>';
+  return saleRow(s,acts);
+ }).join(""):'<div class="empty">No invoices match your search.</div>';
+}
+function salesCSV(){
+ var rows=[["Invoice","Date","Customer","Payment","Status","Items","Discount %","Total (Rs)"]];
+ sales.forEach(function(s){
+  rows.push([s.id,s.time,s.customer,s.pay,s.status,s.items.map(function(i){return i.name+" x"+i.qty}).join("; "),s.discount,s.total]);
+ });
+ return rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+}
+
+/* ================= customers / suppliers / expenses ================= */
+function renderCustomers(){
+ var q=$("cust-search").value.trim().toLowerCase();
+ var list=customers.filter(function(c){return c.id!==1&&(!q||c.name.toLowerCase().indexOf(q)>=0||c.phone.indexOf(q)>=0)});
+ $("cust-grid").innerHTML=list.length?list.map(function(c){
+  return '<div class="person-card"><div class="head"><div class="avatar" style="background:'+COLORS[c.id%COLORS.length]+'">'+initials(c.name)+'</div>'+
+   '<div><h4>'+esc(c.name)+'</h4><div class="sub">'+esc(c.phone)+'</div></div></div>'+
+   '<div class="kv"><span>Visits</span><b>'+c.visits+'</b></div>'+
+   '<div class="kv"><span>Total spent</span><b>'+rs(c.spent)+'</b></div>'+
+   '<div class="kv"><span>Loyalty points</span><b>'+c.points.toLocaleString()+' pts</b></div>'+
+   '<button class="btn btn-lime btn-sm" style="width:100%;margin-top:14px" data-action="sell-to" data-name="'+esc(c.name)+'">Start Sale for '+esc(c.name.split(" ")[0])+'</button></div>';
+ }).join(""):'<div class="empty" style="grid-column:1/-1">No customers match your search.</div>';
+}
+function renderSuppliers(){
+ var q=$("sup-search").value.trim().toLowerCase();
+ var list=suppliers.filter(function(s){return!q||s.name.toLowerCase().indexOf(q)>=0||s.cat.toLowerCase().indexOf(q)>=0});
+ $("sup-grid").innerHTML=list.length?list.map(function(s){
+  return '<div class="person-card"><div class="head"><div class="avatar" style="background:'+COLORS[s.id%COLORS.length]+'">'+initials(s.name)+'</div>'+
+   '<div><h4>'+esc(s.name)+'</h4><div class="sub">'+esc(s.contact)+' · '+esc(s.phone)+'</div></div></div>'+
+   '<div class="kv"><span>Supplies</span><b>'+esc(s.cat)+'</b></div>'+
+   '<div class="kv"><span>Balance payable</span><b>'+(s.balance?rs(s.balance):"Cleared ✓")+'</b></div>'+
+   (s.balance?'<button class="btn btn-primary btn-sm" style="width:100%;margin-top:14px" data-action="pay-supplier" data-id="'+s.id+'">Pay '+rs(s.balance)+'</button>'
+             :'<button class="btn btn-ghost btn-sm" style="width:100%;margin-top:14px" data-action="open-purchase">New Purchase</button>')+'</div>';
+ }).join(""):'<div class="empty" style="grid-column:1/-1">No suppliers match your search.</div>';
+ $("po-list").innerHTML=purchases.map(function(p){
+  return '<div class="row"><div class="avatar" style="background:#0e513c">'+initials(p.product)+'</div>'+
+   '<div class="grow"><div class="t">'+p.id+' · '+esc(p.product)+'</div><div class="s">'+esc(p.supplier)+' · '+p.date+' · '+p.qty+' units @ '+rs(p.cost)+'</div></div>'+
+   '<span class="pill '+(p.status==="Received"?"pill-green":"pill-amber")+'">'+p.status+'</span>'+
+   '<div class="amt">'+rs(p.qty*p.cost)+'</div>'+
+   (p.status==="Pending"?'<button class="btn btn-lime btn-sm" data-action="receive-po" data-id="'+p.id+'">Mark Received</button>':"")+'</div>';
+ }).join("");
+}
+function renderExpenses(){
+ var total=expenses.reduce(function(a,e){return a+e.amount},0);
+ var biggest=expenses.slice().sort(function(a,b){return b.amount-a.amount})[0];
+ $("exp-stats").innerHTML=
+  statCard("#fee2e2",ICONS.expenses,"Expenses — December",rs(total),'<span class="down">'+expenses.length+' entries</span>')+
+  statCard("#fef3c7",ICONS.reports,"Largest expense",biggest?rs(biggest.amount):"Rs 0",'<span class="down">'+(biggest?esc(biggest.title):"—")+'</span>')+
+  statCard("#e7f6c8",ICONS.sales,"Sales — December",rs(monthData()[5]),'<span class="up">Month to date</span>')+
+  statCard("#dbeafe",ICONS.dashboard,"Net (sales − expenses)",rs(monthData()[5]-total),'<span class="up">Before stock purchases</span>');
+ var q=$("exp-search").value.trim().toLowerCase();
+ var list=expenses.filter(function(e){return!q||e.title.toLowerCase().indexOf(q)>=0||e.cat.toLowerCase().indexOf(q)>=0});
+ $("exp-list").innerHTML=list.length?list.map(function(e){
+  return '<div class="row"><div class="avatar" style="background:'+COLORS[e.id%COLORS.length]+'">'+initials(e.cat)+'</div>'+
+   '<div class="grow"><div class="t">'+esc(e.title)+'</div><div class="s">'+esc(e.cat)+' · '+esc(e.date)+'</div></div>'+
+   '<div class="amt">− '+rs(e.amount)+'</div>'+
+   '<button class="icon-btn" data-action="delete-expense" data-id="'+e.id+'" aria-label="Delete expense">✕</button></div>';
+ }).join(""):'<div class="empty">No expenses match your search.</div>';
+}
+
+/* ================= reports ================= */
+function monthData(){var d=monthSales.slice();d[5]=1240000+todaySales().reduce(function(a,s){return a+s.total},0);return d}
+function monthLabels(){var m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];var now=new Date();var out=[];
+ for(var i=5;i>=0;i--){out.push(m[(now.getMonth()-i+12)%12])}return out}
+function renderReports(){
+ var daily=reportMode==="daily";
+ var data=daily?weekData():monthData(),labels=daily?weekLabels():monthLabels();
+ var total=data.reduce(function(a,v){return a+v},0);
+ var best=Math.max.apply(null,data),bestLabel=labels[data.indexOf(best)];
+ var expTotal=expenses.reduce(function(a,e){return a+e.amount},0);
+ $("rep-daily").classList.toggle("active",daily);
+ $("rep-monthly").classList.toggle("active",!daily);
+ $("rep-chart-title").textContent=daily?"Daily sales — last 7 days":"Monthly sales — last 6 months";
+ $("rep-stats").innerHTML=
+  statCard("#e7f6c8",ICONS.sales,(daily?"7-day":"6-month")+" sales",rs(total),'<span class="up">Completed invoices</span>')+
+  statCard("#dbeafe",ICONS.reports,"Average per "+(daily?"day":"month"),rs(total/data.length),'<span class="up">Across the period</span>')+
+  statCard("#fef3c7",ICONS.pos,"Best "+(daily?"day":"month"),rs(best),'<span class="up">'+bestLabel+'</span>')+
+  statCard("#fee2e2",ICONS.expenses,"Expenses — December",rs(expTotal),'<span class="down">See Expenses tab</span>');
+ $("rep-chart").innerHTML=chartHTML(data,labels);
+ var top=products.slice().sort(function(a,b){return b.sold-a.sold}).slice(0,5);
+ $("rep-top").innerHTML=top.map(function(p,i){
+  return '<div class="row"><div class="avatar" style="background:'+COLORS[p.id%COLORS.length]+'">'+(i+1)+'</div>'+
+   '<div class="grow"><div class="t">'+esc(p.name)+'</div><div class="s">'+esc(p.cat)+' · '+rs(p.price)+'</div></div>'+
+   '<div class="amt">'+p.sold+' sold</div></div>';
+ }).join("");
+ var catMap={};products.forEach(function(p){catMap[p.cat]=(catMap[p.cat]||0)+p.sold});
+ var catTotal=Object.keys(catMap).reduce(function(a,k){return a+catMap[k]},0);
+ $("rep-cats").innerHTML=Object.keys(catMap).sort(function(a,b){return catMap[b]-catMap[a]}).map(function(c){
+  var pct=Math.round(catMap[c]/catTotal*100);
+  return '<div class="row"><div class="grow"><div class="t">'+esc(c)+'</div>'+
+   '<div style="height:9px;background:#eef3ee;border-radius:99px;margin-top:8px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#12805c,#7fb92e);border-radius:99px"></div></div></div>'+
+   '<div class="amt">'+catMap[c]+' units · '+pct+'%</div></div>';
+ }).join("");
+}
+function reportCSV(){
+ var daily=reportMode==="daily";
+ var data=daily?weekData():monthData(),labels=daily?weekLabels():monthLabels();
+ var rows=[[daily?"Day":"Month","Sales (Rs)"]];
+ labels.forEach(function(l,i){rows.push([l,data[i]])});
+ rows.push(["Total",data.reduce(function(a,v){return a+v},0)]);
+ return rows.map(function(r){return r.join(",")}).join("\n");
+}
+
+/* ================= modal ================= */
+var modalFns=[];
+function openModal(title,sub,bodyHTML,actions,wide){
+ $("modal-title").textContent=title;$("modal-sub").textContent=sub;$("modal-body").innerHTML=bodyHTML;
+ $("modal-box").classList.toggle("wide",!!wide);
+ modalFns=actions.map(function(a){return a.fn});
+ $("modal-actions").innerHTML=actions.map(function(a,i){
+  return '<button class="btn '+(a.cls||"btn-ghost")+'" data-modal-btn="'+i+'">'+a.label+'</button>';
+ }).join("");
+ $("overlay").classList.add("open");
+ var first=$("modal-body").querySelector("input,select");if(first)setTimeout(function(){first.focus()},60);
+}
+function closeModal(){$("overlay").classList.remove("open")}
+$("overlay").addEventListener("click",function(e){
+ if(e.target===this)closeModal();
+ var b=e.target.closest("[data-modal-btn]");
+ if(b&&modalFns[+b.getAttribute("data-modal-btn")])modalFns[+b.getAttribute("data-modal-btn")]();
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()});
+function field(id,label,type,val,full){
+ return '<div class="field'+(full?" full":"")+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'" value="'+esc(val==null?"":val)+'"></div>';
+}
+function productForm(p){
+ var cats=categories().slice(1);
+ openModal(p?"Edit Product":"Add Product",p?"Update price, cost and stock for "+p.name:"New items appear in POS Checkout immediately.",
+  '<div class="form-grid">'+
+  field("f-name","Product name","text",p?p.name:"",true)+
+  '<div class="field"><label for="f-cat">Category</label><select id="f-cat">'+cats.map(function(c){
+    return '<option'+(p&&p.cat===c?" selected":"")+'>'+esc(c)+'</option>'}).join("")+'<option>Other</option></select></div>'+
+  field("f-unit","Unit (kg, pack…)","text",p?p.unit:"piece")+
+  field("f-price","Sale price (Rs)","number",p?p.price:"")+
+  field("f-cost","Cost price (Rs)","number",p?p.cost:"")+
+  field("f-stock","Stock quantity","number",p?p.stock:20)+
+  '</div>',
+  [{label:"Cancel",cls:"btn-ghost",fn:closeModal},
+   {label:p?"Save Changes":"Add Product",cls:"btn-lime",fn:function(){
+     var name=$("f-name").value.trim(),price=+$("f-price").value,cost=+$("f-cost").value,stock=+$("f-stock").value;
+     if(!name||!(price>0)){toast("Enter a product name and a valid sale price.");return}
+     if(p){p.name=name;p.cat=$("f-cat").value;p.unit=$("f-unit").value.trim()||"piece";p.price=price;p.cost=cost||0;p.stock=Math.max(0,stock||0);
+       toast(name+" updated.");}
+     else{products.push({id:Math.max.apply(null,products.map(function(x){return x.id}))+1,name:name,cat:$("f-cat").value,
+       unit:$("f-unit").value.trim()||"piece",price:price,cost:cost||0,stock:Math.max(0,stock||0),sold:0});
+       toast(name+" added to inventory.");}
+     closeModal();renderAll();
+   }}]);
+}
+function simpleForm(title,sub,fieldsHTML,onSave,saveLabel){
+ openModal(title,sub,'<div class="form-grid">'+fieldsHTML+'</div>',
+  [{label:"Cancel",cls:"btn-ghost",fn:closeModal},{label:saveLabel,cls:"btn-lime",fn:onSave}]);
+}
+
+/* ================= actions ================= */
+document.addEventListener("click",function(e){
+ var el=e.target.closest("[data-action]");if(!el)return;
+ var a=el.getAttribute("data-action"),id=+el.getAttribute("data-id");
+ if(a==="goto")goto(el.getAttribute("data-view"));
+ else if(a==="pos-cat"){posCat=el.getAttribute("data-cat");renderPosChips();renderPosGrid()}
+ else if(a==="add-cart"){var p=byId(id);if(!p||p.stock===0)return;
+   if((cart[id]||0)>=p.stock){toast("Only "+p.stock+" × "+p.name+" in stock.");return}
+   cart[id]=(cart[id]||0)+1;renderCart();toast(p.name+" added to bill.")}
+ else if(a==="qty"){var pp=byId(id),d=+el.getAttribute("data-d");
+   if(d>0&&(cart[id]||0)>=pp.stock){toast("Only "+pp.stock+" in stock.");return}
+   cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
+ else if(a==="remove-cart"){delete cart[id];renderCart()}
+ else if(a==="clear-cart"){cart={};$("t-discount").value=0;$("cash-received").value="";renderCart();toast("Bill cleared.")}
+ else if(a==="hold"){if(!cartCount()){toast("Nothing to hold — the bill is empty.");return}
+   toast("Bill held for "+$("cart-customer").value+". Start a new sale any time.");cart={};renderCart()}
+ else if(a==="pay"){payMethod=el.getAttribute("data-method");
+   $("pay-cash").classList.toggle("active",payMethod==="Cash");
+   $("pay-card").classList.toggle("active",payMethod==="Card");
+   $("cash-field").style.display=payMethod==="Cash"?"block":"none";renderCart()}
+ else if(a==="checkout")checkout();
+ else if(a==="restock"){var rp=byId(id);rp.stock+=20;renderAll();toast(rp.name+" restocked. Now "+rp.stock+" in stock.")}
+ else if(a==="stock"){var sp=byId(id);sp.stock=Math.max(0,sp.stock+ +el.getAttribute("data-d"));renderAll()}
+ else if(a==="open-product")productForm(null);
+ else if(a==="edit-product")productForm(byId(id));
+ else if(a==="delete-product"){var dp=byId(id);
+   openModal("Delete product?","Remove "+dp.name+" from inventory and POS Checkout.","",
+    [{label:"Cancel",cls:"btn-ghost",fn:closeModal},
+     {label:"Delete",cls:"btn-danger",fn:function(){products=products.filter(function(x){return x.id!==id});delete cart[id];closeModal();renderAll();toast(dp.name+" deleted.")}}])}
+ else if(a==="view-invoice"){var s=sales.filter(function(x){return x.id===el.getAttribute("data-id")})[0];if(s)showReceipt(s,false)}
+ else if(a==="refund"){var rsale=sales.filter(function(x){return x.id===el.getAttribute("data-id")})[0];
+   openModal("Refund "+rsale.id+"?",rs(rsale.total)+" will be returned to "+rsale.customer+" and items go back into stock.","",
+    [{label:"Cancel",cls:"btn-ghost",fn:closeModal},
+     {label:"Confirm Refund",cls:"btn-danger",fn:function(){
+       rsale.status="Refunded";
+       rsale.items.forEach(function(i){var pr=products.filter(function(x){return x.name===i.name})[0];if(pr)pr.stock+=i.qty});
+       closeModal();renderAll();toast(rsale.id+" refunded — "+rs(rsale.total)+" returned.")}}])}
+ else if(a==="export-sales"){download("freshmart-sales.csv",salesCSV());toast("Sales CSV downloaded.")}
+ else if(a==="export-report"){download("freshmart-"+reportMode+"-report.csv",reportCSV());toast("Report CSV downloaded.")}
+ else if(a==="report-mode"){reportMode=el.getAttribute("data-mode");renderReports()}
+ else if(a==="sell-to"){goto("pos");renderCustomerSelect();$("cart-customer").value=el.getAttribute("data-name");toast("New bill for "+el.getAttribute("data-name")+".")}
+ else if(a==="open-customer")simpleForm("Add Customer","Loyalty members earn 1 point per Rs 100 spent.",
+   field("f-cname","Full name","text","",true)+field("f-cphone","Phone number","tel","",true),
+   function(){var n=$("f-cname").value.trim();if(!n){toast("Enter the customer name.");return}
+     customers.push({id:Math.max.apply(null,customers.map(function(c){return c.id}))+1,name:n,phone:$("f-cphone").value.trim()||"—",visits:0,spent:0,points:0});
+     closeModal();renderAll();toast(n+" added as a customer.")},"Add Customer");
+ else if(a==="open-supplier")simpleForm("Add Supplier","Vendors you buy stock from.",
+   field("f-sname","Supplier / company name","text","",true)+field("f-scontact","Contact person","text","")+
+   field("f-sphone","Phone number","tel","")+field("f-scat","Supplies category","text","Grocery"),
+   function(){var n=$("f-sname").value.trim();if(!n){toast("Enter the supplier name.");return}
+     suppliers.push({id:Math.max.apply(null,suppliers.map(function(s){return s.id}))+1,name:n,contact:$("f-scontact").value.trim()||"—",
+       phone:$("f-sphone").value.trim()||"—",cat:$("f-scat").value.trim()||"General",balance:0});
+     closeModal();renderAll();toast(n+" added as a supplier.")},"Add Supplier");
+ else if(a==="pay-supplier"){var sup=suppliers.filter(function(s){return s.id===id})[0];
+   openModal("Pay "+sup.name+"?","Settle the outstanding balance of "+rs(sup.balance)+".","",
+    [{label:"Cancel",cls:"btn-ghost",fn:closeModal},
+     {label:"Pay "+rs(sup.balance),cls:"btn-lime",fn:function(){sup.balance=0;closeModal();renderAll();toast(sup.name+" balance cleared ✓")}}])}
+ else if(a==="open-purchase"){
+   openModal("New Purchase","Received stock is added to inventory straight away.",
+    '<div class="form-grid">'+
+    '<div class="field full"><label for="f-sup">Supplier</label><select id="f-sup">'+suppliers.map(function(s){return '<option>'+esc(s.name)+'</option>'}).join("")+'</select></div>'+
+    '<div class="field full"><label for="f-prod">Product</label><select id="f-prod">'+products.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' (stock '+p.stock+')</option>'}).join("")+'</select></div>'+
+    field("f-qty","Quantity","number",20)+field("f-ucost","Unit cost (Rs)","number","")+'</div>',
+    [{label:"Cancel",cls:"btn-ghost",fn:closeModal},
+     {label:"Receive Stock",cls:"btn-lime",fn:function(){
+       var prod=byId(+$("f-prod").value),qty=Math.max(1,+$("f-qty").value||0);
+       var cost=+$("f-ucost").value||prod.cost;
+       prod.stock+=qty;prod.cost=cost;
+       purchases.unshift({id:"PO-"+(nextPO++),supplier:$("f-sup").value,product:prod.name,qty:qty,cost:cost,date:"Today",status:"Received"});
+       closeModal();renderAll();toast(qty+" × "+prod.name+" received into stock.")}}])}
+ else if(a==="receive-po"){var po=purchases.filter(function(p){return p.id===el.getAttribute("data-id")})[0];
+   po.status="Received";var pr2=products.filter(function(x){return x.name===po.product})[0];if(pr2)pr2.stock+=po.qty;
+   renderAll();toast(po.id+" received — stock updated.")}
+ else if(a==="open-expense")simpleForm("Add Expense","Running costs for December.",
+   field("f-etitle","Expense title","text","",true)+field("f-ecat","Category","text","Utilities")+
+   field("f-eamt","Amount (Rs)","number",""),
+   function(){var n=$("f-etitle").value.trim(),amt=+$("f-eamt").value;
+     if(!n||!(amt>0)){toast("Enter a title and a valid amount.");return}
+     expenses.unshift({id:Math.max.apply(null,expenses.map(function(x){return x.id}).concat([0]))+1,title:n,
+       cat:$("f-ecat").value.trim()||"General",amount:amt,date:"Today"});
+     closeModal();renderAll();toast("Expense added: "+n+" — "+rs(amt)+".")},"Add Expense");
+ else if(a==="delete-expense"){expenses=expenses.filter(function(x){return x.id!==id});renderAll();toast("Expense deleted.")}
+});
+
+/* search / filter wiring */
+[["pos-search",renderPosGrid],["inv-search",renderInventory],["sales-search",renderSales],
+ ["cust-search",renderCustomers],["sup-search",renderSuppliers],["exp-search",renderExpenses]
+].forEach(function(pair){$(pair[0]).addEventListener("input",pair[1])});
+$("inv-filter").addEventListener("change",renderInventory);
+$("sales-filter").addEventListener("change",renderSales);
+$("t-discount").addEventListener("input",renderCart);
+$("cash-received").addEventListener("input",renderCart);
+
+
+function renderAll(){
+ renderDashboard();renderPosChips();renderPosGrid();renderCustomerSelect();renderCart();
+ renderInventory();renderSales();renderCustomers();renderSuppliers();renderExpenses();renderReports();renderNav();
+}
+renderAll();goto("dashboard");
+</script>
+</body>
+</html>
